@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Retrô</title>
+    <style>
+        /* Importando uma fonte digital para o display */
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #2c2c2c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 10px;
+        }
+
+        /* Corpo da calculadora - Responsivo para Celular */
+        .calculator {
+            background-color: #3a3a3a;
+            width: 100%;
+            max-width: 360px; /* Limita a largura em telas maiores */
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.2),
+                0 10px 30px rgba(0,0,0,0.6),
+                0 0 0 4px #2b2b2b;
+            border-bottom: 8px solid #252525;
+        }
+
+        /* Display Retrô estilo LCD antigo */
+        .display-container {
+            background-color: #8fa382; /* Cor clássica de LCD esverdeado */
+            border: 4px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efeito de reflexo de vidro antigo no display */
+        .display-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 50%);
+            pointer-events: none;
+        }
+
+        #history {
+            font-family: 'Share Tech Mono', monospace;
+            color: rgba(0, 0, 0, 0.4);
+            text-align: right;
+            font-size: 0.9rem;
+            min-height: 1.2rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #result {
+            font-family: 'Share Tech Mono', monospace;
+            color: #1a1a1a;
+            text-align: right;
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1;
+            overflow: hidden;
+        }
+
+        /* Grade de Botões */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Estilo dos Botões Cilíndricos/Arredondados */
+        .btn {
+            background-color: #4a4a4a;
+            color: #ffffff;
+            border: none;
+            border-radius: 50%; /* Botões circulares clássicos */
+            aspect-ratio: 1; /* Garante que fiquem perfeitamente redondos */
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.05s ease;
+            box-shadow: 
+                inset 0 2px 2px rgba(255,255,255,0.2),
+                0 4px 0px #222222;
+            position: relative;
+        }
+
+        /* Efeito de clique físico */
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 
+                inset 0 1px 1px rgba(0,0,0,0.5),
+                0 1px 0px #222222;
+        }
+
+        /* Variações de cores baseadas no design clássico da Braun */
+        .btn.operator {
+            background-color: #555555;
+            color: #f0f0f0;
+        }
+
+        .btn.clear {
+            background-color: #d9534f;
+            color: white;
+        }
+
+        .btn.equal {
+            background-color: #f0ad4e; /* Laranja retrô para o botão de igual */
+            color: #1a1a1a;
+        }
+
+        /* Ajuste para o botão Zero ocupar duas colunas mantendo a harmonia */
+        .btn-zero {
+            grid-column: span 2;
+            aspect-ratio: auto;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Display -->
+        <div class="display-container">
+            <div id="history"></div>
+            <div id="result">0</div>
+        </div>
+
+        <!-- Teclado -->
+        <div class="buttons-grid">
+            <button class="btn clear" onclick="clearDisplay()">C</button>
+            <button class="btn operator" onclick="appendOperator('/')">&divide;</button>
+            <button class="btn operator" onclick="appendOperator('*')">&times;</button>
+            <button class="btn operator" onclick="appendOperator('-')">&minus;</button>
+
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn operator" onclick="appendOperator('+')">+</button>
+
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn equal" style="grid-row: span 2; aspect-ratio: auto; border-radius: 30px;" onclick="calculate()">=</button>
+
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+
+            <button class="btn btn-zero" onclick="appendNumber('0')">0</button>
+            <button class="btn" onclick="appendDecimal()">.</button>
+        </div>
+    </div>
+
+    <script>
+        const resultDisplay = document.getElementById('result');
+        const historyDisplay = document.getElementById('history');
+        
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let resetDisplayOnNextKey = false;
+
+        function appendNumber(number) {
+            if (currentInput === '0' || resetDisplayOnNextKey) {
+                currentInput = number;
+                resetDisplayOnNextKey = false;
+            } else {
+                // Impede que o usuário digite números longos demais para o visor
+                if (currentInput.length < 10) {
+                    currentInput += number;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (resetDisplayOnNextKey) {
+                currentInput = '0.';
+                resetDisplayOnNextKey = false;
+                updateDisplay();
+                return;
+            }
+            if (!currentInput.includes('.')) {
+                currentInput += '.';
+                updateDisplay();
+            }
+        }
+
+        function appendOperator(op) {
+            if (operation && !resetDisplayOnNextKey) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operation = op;
+            resetDisplayOnNextKey = true;
+            
+            // Exibe o histórico de forma amigável
+            let opSymbol = op === '*' ? '×' : op === '/' ? '÷' : op;
+            historyDisplay.textContent = `${previousInput} ${opSymbol}`;
+        }
+
+        function calculate() {
+            if (!operation || resetDisplayOnNextKey) return;
+
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            switch (operation) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': 
+                    result = current === 0 ? 'Erro' : prev / current; 
+                    break;
+                default: return;
+            }
+
+            // Formata o resultado para não estourar o display retrô
+            if (typeof result === 'number') {
+                if (result.toString().length > 10) {
+                    result = result.toPrecision(8);
+                }
+            }
+
+            historyDisplay.textContent = '';
+            currentInput = result.toString();
+            operation = null;
+            resetDisplayOnNextKey = true;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            resetDisplayOnNextKey = false;
+            historyDisplay.textContent = '';
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            resultDisplay.textContent = currentInput;
+        }
+    </script>
+</body>
+</html>
